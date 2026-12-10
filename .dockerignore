@@ -1,0 +1,8 @@
+.git
+data
+tests
+README.md
+render.yaml
+*.db
+*.db-wal
+*.db-shm
