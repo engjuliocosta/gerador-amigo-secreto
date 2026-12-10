@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: amigo-secreto-familiar
+    runtime: node
+    plan: free
+    buildCommand: ""
+    startCommand: npm start
+    healthCheckPath: /api/saude
+    envVars:
+      - key: NODE_VERSION
+        value: 22.14.0

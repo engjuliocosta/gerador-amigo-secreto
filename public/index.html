@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>🎄 Amigo Secreto da Família</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="faixa-natal">
+      <div class="faixa-decoracao" aria-hidden="true">❄️ 🎄 🎁 ⭐ 🎄 ❄️</div>
+      <h1>Amigo Secreto da Família</h1>
+      <p class="faixa-subtitulo">
+        Simples, natalino e feito para o grupo do WhatsApp. Sem senhas e sem cadastro!
+      </p>
+    </header>
+
+    <main class="container">
+      <!-- ETAPA 1: CADASTRO DO ORGANIZADOR -->
+      <section id="tela-cadastro" class="cartao">
+        <h2 class="cartao-titulo">🎅 1. Quem vai participar?</h2>
+
+        <div id="mensagem-erro" class="alerta-erro oculto" role="alert"></div>
+
+        <div style="margin-bottom: 1.15rem">
+          <label class="campo-label" for="campo-titulo">
+            Nome da brincadeira (opcional)
+          </label>
+          <input
+            type="text"
+            id="campo-titulo"
+            maxlength="80"
+            value="Amigo Secreto da Família"
+            placeholder="Ex: Natal da Família Silva"
+          />
+        </div>
+
+        <form id="form-adicionar" autocomplete="off">
+          <label class="campo-label" for="campo-nome">
+            Escreva o nome de cada familiar:
+          </label>
+          <div class="linha-adicionar">
+            <input
+              type="text"
+              id="campo-nome"
+              maxlength="60"
+              placeholder="Ex: Vovó Maria"
+              enterkeyhint="done"
+            />
+            <button type="submit" class="btn btn-verde" id="btn-adicionar">
+              ➕ Adicionar
+            </button>
+          </div>
+        </form>
+
+        <p class="dica">
+          💡 Lembre de incluir o <strong>seu próprio nome</strong> na lista! Você não verá quem tirou quem.
+        </p>
+
+        <div class="cabecalho-lista">
+          <strong style="font-size: 1.08rem">Familiares na lista:</strong>
+          <span id="contador-participantes" class="contador-badge">0 pessoas</span>
+        </div>
+
+        <div id="lista-vazia" class="lista-vazia">
+          Nenhum familiar adicionado ainda.<br />
+          Adicione pelo menos 2 nomes para sortear.
+        </div>
+
+        <ul id="lista-nomes" class="lista-organizador oculto" aria-live="polite"></ul>
+
+        <button
+          type="button"
+          id="btn-sortear"
+          class="btn btn-primario btn-bloco"
+          disabled
+        >
+          🎁 Realizar sorteio
+        </button>
+      </section>
+
+      <!-- ETAPA 2: LINK PRONTO PARA O WHATSAPP (SEM MOSTRAR RESULTADOS) -->
+      <section id="tela-sucesso" class="cartao oculto" aria-live="polite">
+        <h2 class="cartao-titulo" style="text-align: center; font-size: 1.5rem">
+          🎉 Sorteio realizado!
+        </h2>
+
+        <p style="text-align: center; font-size: 1.1rem; margin-top: 0">
+          <strong id="resumo-quantidade"></strong> já têm seu amigo secreto guardado com segurança.
+        </p>
+
+        <p class="dica" style="text-align: center; margin-bottom: 1rem">
+          🤫 <strong>Os resultados ficam escondidos aqui</strong> para manter a surpresa para você também!
+        </p>
+
+        <p style="text-align: center; font-weight: 700; margin-bottom: 0.25rem">
+          Envie este link único no grupo da família:
+        </p>
+
+        <div id="link-gerado" class="caixa-link"></div>
+
+        <div class="pilha-botoes">
+          <a
+            id="btn-whatsapp"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-whatsapp btn-bloco"
+          >
+            📲 Enviar no WhatsApp
+          </a>
+
+          <button type="button" id="btn-copiar" class="btn btn-primario btn-bloco">
+            📋 Copiar link
+          </button>
+
+          <a id="btn-abrir-sorteio" href="#" class="btn btn-secundario btn-bloco">
+            🎁 Abrir link e ver o meu amigo secreto
+          </a>
+
+          <button type="button" id="btn-novo-sorteio" class="btn btn-neutro btn-bloco">
+            🔄 Criar outro sorteio
+          </button>
+        </div>
+      </section>
+
+      <footer class="rodape-demo">
+        <a href="/s/familia-natal-demo" class="btn btn-secundario btn-bloco">
+          👀 Ver demonstração pronta (Família Silva)
+        </a>
+      </footer>
+    </main>
+
+    <script src="/organizador.js"></script>
+  </body>
+</html>

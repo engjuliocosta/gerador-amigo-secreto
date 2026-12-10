@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>🎁 Descubra seu Amigo Secreto</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="faixa-natal">
+      <div class="faixa-decoracao" aria-hidden="true">❄️ 🎄 🎁 ⭐ 🎄 ❄️</div>
+      <h1 id="titulo-sorteio">Amigo Secreto da Família</h1>
+      <p class="faixa-subtitulo">
+        Sem senha e sem cadastro — é só tocar no seu nome!
+      </p>
+    </header>
+
+    <main class="container">
+      <!-- CARREGANDO -->
+      <section id="tela-carregando" class="cartao carregando">
+        🎄 Carregando a lista da família...
+      </section>
+
+      <!-- ERRO (LINK INVÁLIDO) -->
+      <section id="tela-erro" class="cartao oculto" style="text-align: center">
+        <h2 class="cartao-titulo" style="font-size: 1.45rem">
+          😕 Sorteio não encontrado
+        </h2>
+        <p id="texto-erro" style="font-size: 1.1rem; margin-bottom: 1.5rem">
+          Confira se o link enviado no WhatsApp está completo.
+        </p>
+        <a href="/" class="btn btn-primario btn-bloco">
+          🎄 Criar um novo Amigo Secreto
+        </a>
+      </section>
+
+      <!-- LISTA DE NOMES DOS FAMILIARES -->
+      <section id="tela-lista" class="cartao oculto">
+        <p class="instrucao-grande">
+          👇 Toque no <strong>SEU nome</strong> para descobrir quem você tirou:
+        </p>
+        <div id="lista-participantes" class="lista-nomes-participante"></div>
+      </section>
+
+      <!-- REVELAÇÃO IMEDIATA DO AMIGO SECRETO -->
+      <section id="tela-resultado" class="cartao-revelacao oculto" aria-live="assertive">
+        <p id="resultado-cabecalho" class="revelacao-cabecalho"></p>
+        <div id="resultado-amigo" class="revelacao-amigo"></div>
+        <p class="revelacao-segredo">🤫 Não conte para ninguém!</p>
+
+        <button type="button" id="btn-voltar" class="btn btn-primario btn-bloco">
+          ⬅️ Voltar para a lista de nomes
+        </button>
+
+        <p class="revelacao-nota">
+          Se esquecer depois, é só abrir este link de novo e clicar no seu nome.
+        </p>
+      </section>
+    </main>
+
+    <script src="/sorteio.js"></script>
+  </body>
+</html>
