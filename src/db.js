@@ -65,6 +65,8 @@ function criarBanco(dbPath) {
   const stmtBuscarResultado = db.prepare(
     'SELECT id, nome, amigo_secreto FROM participantes WHERE sorteio_id = ? AND id = ?'
   );
+  const stmtContarSorteios = db.prepare('SELECT COUNT(*) AS total FROM sorteios');
+  const stmtContarParticipantes = db.prepare('SELECT COUNT(*) AS total FROM participantes');
 
   function salvarSorteio({ id, titulo, pares }) {
     const criadoEm = new Date().toISOString();
@@ -146,6 +148,12 @@ function criarBanco(dbPath) {
     return DEMO_SORTEIO_ID;
   }
 
+  function obterEstatisticas() {
+    const totalSorteios = stmtContarSorteios.get().total;
+    const totalParticipantes = stmtContarParticipantes.get().total;
+    return { totalSorteios, totalParticipantes };
+  }
+
   function fechar() {
     db.close();
   }
@@ -155,6 +163,7 @@ function criarBanco(dbPath) {
     obterSorteioPublico,
     obterResultadoParticipante,
     garantirDemonstracao,
+    obterEstatisticas,
     fechar,
   };
 }

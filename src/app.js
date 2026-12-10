@@ -2,6 +2,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { realizarSorteio, gerarIdSorteio } = require('./sorteio');
+const { criarMonitoramento } = require('./monitoramento');
 
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
 
@@ -77,19 +78,60 @@ function lerCorpoJson(req, limiteBytes = 64 * 1024) {
 }
 
 function criarServidor(banco) {
+  const monitor = criarMonitoramento();
+
   return http.createServer(async (req, res) => {
+    const inicioMs = Date.now();
+    const metodo = req.method || 'GET';
+    let rotaLog = '/';
+
+    res.on('finish', () => {
+      monitor.registrarRequisicao({
+        metodo,
+        rota: rotaLog,
+        status: res.statusCode,
+        duracaoMs: Date.now() - inicioMs,
+      });
+    });
+
     try {
       const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
       const pathname = decodeURIComponent(url.pathname);
-      const metodo = req.method || 'GET';
+      rotaLog = pathname;
 
-      // Health check para hospedagem gratuita
+      // Health check para Fly.io / Render
       if (metodo === 'GET' && pathname === '/api/saude') {
         return enviarJson(res, 200, { ok: true });
       }
 
+      // Resumo de monitoramento (sem nenhum dado pessoal ou resultado)
+      if (metodo === 'GET' && pathname === '/api/metricas') {
+        const statsBanco =
+          typeof banco.obterEstatisticas === 'function' ? banco.obterEstatisticas() : {};
+        return enviarJson(res, 200, monitor.obterResumo(statsBanco));
+      }
+
+      // Rate limit suave por IP para rotas de API (180 req/min — folgado para famílias no mesmo Wi-Fi)
+      if (pathname.startsWith('/api/')) {
+        const ip = monitor.obterIp(req);
+        const permitidoGeral = monitor.verificarRateLimit(`geral:${ip}`, 180, 60_000);
+        if (!permitidoGeral) {
+          return enviarJson(res, 429, {
+            erro: 'Muitos acessos ao mesmo tempo. Aguarde alguns segundos e tente novamente.',
+          });
+        }
+      }
+
       // Criar novo sorteio (organizador)
       if (metodo === 'POST' && pathname === '/api/sorteios') {
+        const ip = monitor.obterIp(req);
+        const permitidoCriar = monitor.verificarRateLimit(`criar:${ip}`, 20, 60_000);
+        if (!permitidoCriar) {
+          return enviarJson(res, 429, {
+            erro: 'Muitos sorteios criados em sequência. Aguarde 1 minuto e tente novamente.',
+          });
+        }
+
         let corpo;
         try {
           corpo = await lerCorpoJson(req);
@@ -112,6 +154,8 @@ function criarServidor(banco) {
             pares,
           });
 
+          monitor.registrarSorteioCriado(salvo.quantidadeParticipantes);
+
           return enviarJson(res, 201, {
             id: salvo.id,
             titulo: salvo.titulo,
@@ -127,6 +171,7 @@ function criarServidor(banco) {
       // Obter lista de participantes de um sorteio (sem resultados)
       const matchSorteio = pathname.match(/^\/api\/sorteios\/([a-zA-Z0-9_-]+)$/);
       if (metodo === 'GET' && matchSorteio) {
+        rotaLog = '/api/sorteios/:id';
         const sorteio = banco.obterSorteioPublico(matchSorteio[1]);
         if (!sorteio) {
           return enviarJson(res, 404, {
@@ -141,6 +186,7 @@ function criarServidor(banco) {
         /^\/api\/sorteios\/([a-zA-Z0-9_-]+)\/resultado\/(\d+)$/
       );
       if (metodo === 'GET' && matchResultado) {
+        rotaLog = '/api/sorteios/:id/resultado/:participanteId';
         const resultado = banco.obterResultadoParticipante(
           matchResultado[1],
           matchResultado[2]
@@ -150,6 +196,7 @@ function criarServidor(banco) {
             erro: 'Participante não encontrado neste sorteio.',
           });
         }
+        monitor.registrarConsultaResultado();
         return enviarJson(res, 200, resultado);
       }
 
@@ -160,6 +207,7 @@ function criarServidor(banco) {
 
       // Página do participante (link único do WhatsApp)
       if (metodo === 'GET' && /^\/s\/[a-zA-Z0-9_-]+\/?$/.test(pathname)) {
+        rotaLog = '/s/:id';
         return enviarArquivo(res, 'sorteio.html');
       }
 

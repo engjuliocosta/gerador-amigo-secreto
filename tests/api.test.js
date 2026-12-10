@@ -105,4 +105,17 @@ describe('API e persistência do Amigo Secreto', () => {
     const dados = await resp.json();
     assert.match(dados.erro, /pelo menos 2 familiares/i);
   });
+
+  it('expõe métricas de monitoramento sem vazar nomes ou resultados', async () => {
+    const resp = await fetch(`${baseUrl}/api/metricas`);
+    assert.equal(resp.status, 200);
+    const metricas = await resp.json();
+
+    assert.equal(metricas.ok, true);
+    assert.ok(metricas.banco.totalSorteios >= 1);
+    assert.ok(metricas.banco.totalParticipantes >= DEMO_NOMES.length);
+    assert.equal(typeof metricas.memoriaMB, 'number');
+    assert.equal(typeof metricas.sessao.requisicoesTotais, 'number');
+    assert.equal(JSON.stringify(metricas).includes('Vovó Maria'), false);
+  });
 });
